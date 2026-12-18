@@ -7,7 +7,7 @@ export default function (pi: ExtensionAPI) {
 		if (!skill) return;
 		const [provider, id] = skill === "explore"
 			? ["anthropic", "claude-opus-5-5"]
-			: ["openai-codex", "gpt-6.1-sol"];
+			: ["openai-codex", "gpt-6.3-astra"];
 		if (ctx.model?.provider === provider && ctx.model.id === id) return;
 		const model = ctx.modelRegistry.find(provider, id);
 		if (!model) {

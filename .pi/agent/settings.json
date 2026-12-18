@@ -1,14 +1,16 @@
 {
-  "lastChangelogVersion": "1.2.0",
+  "lastChangelogVersion": "1.10.0",
   "defaultProvider": "anthropic",
   "defaultModel": "claude-opus-5-5",
   "defaultThinkingLevel": "high",
   "hideThinkingBlock": false,
   "theme": "dark",
   "enabledModels": [
-    "openai-codex/gpt-6.1-sol",
-    "openai-codex/gpt-6-sol",
-    "openai-codex/gpt-6-luna",
-    "openai-codex/gpt-6-astra"
-  ]
+    "openai-codex/gpt-6.3-astra",
+    "anthropic/claude-sonnet-5-5",
+    "anthropic/claude-opus-5-5",
+    "anthropic/claude-fable-5-2",
+    "anthropic/claude-haiku-5-5"
+  ],
+  "deviceId": "59410d45-99c9-40a4-a26a-74754022dae5"
 }
