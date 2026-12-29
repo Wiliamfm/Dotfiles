@@ -13,6 +13,7 @@ LINKS=(
 	".agents/AGENTS.md          .pi/agent/AGENTS.md"
 	".pi/agent/settings.json    .pi/agent/settings.json"
 	".pi/agent/extensions       .pi/agent/extensions"
+	".pi/agent/prompts          .pi/agent/prompts"
 )
 
 for entry in "${LINKS[@]}"; do
