@@ -3,21 +3,38 @@
 # Safe to re-run: existing symlinks are replaced, real files/dirs are never touched.
 set -euo pipefail
 
+if [[ -L "$HOME/.config" ]]; then
+	echo "Cannot install: ~/.config is a symlink. Replace it manually with a real directory, preserve local app data, then rerun links.sh." >&2
+	exit 1
+fi
+
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # repo path (relative to $DOTFILES) -> link path (relative to $HOME)
 LINKS=(
-	".bashrc                    .bashrc"
-	".config                    .config"
-	".agents                    .agents"
-	".agents/AGENTS.md          .pi/agent/AGENTS.md"
-	".pi/agent/settings.json    .pi/agent/settings.json"
-	".pi/agent/extensions       .pi/agent/extensions"
-	".pi/agent/prompts          .pi/agent/prompts"
+	".bashrc|.bashrc"
+	".config/containers/registries.conf|.config/containers/registries.conf"
+	".config/dunst|.config/dunst"
+	".config/electron25-flags.conf|.config/electron25-flags.conf"
+	".config/ghostty|.config/ghostty"
+	".config/i3status-rust|.config/i3status-rust"
+	".config/kitty|.config/kitty"
+	".config/lazygit|.config/lazygit"
+	".config/mimeapps.list|.config/mimeapps.list"
+	".config/nvim|.config/nvim"
+	".config/sway|.config/sway"
+	".config/tmux|.config/tmux"
+	".config/waybar|.config/waybar"
+	".config/wofi|.config/wofi"
+	".agents|.agents"
+	".agents/AGENTS.md|.pi/agent/AGENTS.md"
+	".pi/agent/settings.json|.pi/agent/settings.json"
+	".pi/agent/extensions|.pi/agent/extensions"
+	".pi/agent/prompts|.pi/agent/prompts"
 )
 
 for entry in "${LINKS[@]}"; do
-	read -r src dest <<<"$entry"
+	IFS='|' read -r src dest <<<"$entry"
 	src="$DOTFILES/$src"
 	dest="$HOME/$dest"
 
@@ -31,3 +48,12 @@ for entry in "${LINKS[@]}"; do
 		echo "link  $dest -> $src"
 	fi
 done
+
+# A single linked file (e.g. containers/registries.conf) covers its app.
+while IFS= read -r -d '' path; do
+	for entry in "${LINKS[@]}"; do
+		IFS='|' read -r src _ <<<"$entry"
+		[[ $src == "$path" || $src == "$path/"* ]] && continue 2
+	done
+	echo "drift $path (tracked in repo but not in LINKS)" >&2
+done < <(git -C "$DOTFILES" ls-files -z -- .config/ | cut -zd/ -f1,2 | sort -zu)
