@@ -3,10 +3,12 @@
 # Safe to re-run: existing symlinks are replaced, real files/dirs are never touched.
 set -euo pipefail
 
-if [[ -L "$HOME/.config" ]]; then
-	echo "Cannot install: ~/.config is a symlink. Replace it manually with a real directory, preserve local app data, then rerun links.sh." >&2
-	exit 1
-fi
+for dir in .config .config/sway; do
+	if [[ -L "$HOME/$dir" ]]; then
+		echo "Cannot install: ~/$dir is a symlink. Replace it manually with a real directory, preserve local app data, then rerun links.sh." >&2
+		exit 1
+	fi
+done
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -22,7 +24,8 @@ LINKS=(
 	".config/lazygit|.config/lazygit"
 	".config/mimeapps.list|.config/mimeapps.list"
 	".config/nvim|.config/nvim"
-	".config/sway|.config/sway"
+	".config/sway/config|.config/sway/config"
+	".config/sway/bg_download.sh|.config/sway/bg_download.sh"
 	".config/tmux|.config/tmux"
 	".config/waybar|.config/waybar"
 	".config/wofi|.config/wofi"
@@ -48,6 +51,9 @@ for entry in "${LINKS[@]}"; do
 		echo "link  $dest -> $src"
 	fi
 done
+
+# Sway redirects output here before the wallpaper script starts.
+mkdir -p "$HOME/.config/sway/log"
 
 # A single linked file (e.g. containers/registries.conf) covers its app.
 while IFS= read -r -d '' path; do

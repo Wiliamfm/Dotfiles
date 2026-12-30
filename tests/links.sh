@@ -7,25 +7,34 @@ export HOME="$tmp/home"
 repo="$tmp/repo"
 git init -q "$repo"
 cp "$(dirname "$0")/../links.sh" "$repo/"
-mkdir -p "$repo/.config/"{nvim,containers,local}
+mkdir -p "$repo/.config/"{nvim,containers,local,sway}
+touch "$repo/.config/sway/"{config,bg_download.sh}
 touch "$repo/.config/nvim/init.lua" "$repo/.config/containers/registries.conf"
 git -C "$repo" add .config
 
-mkdir -p "$tmp/legacy"
-ln -s "$repo/.config" "$tmp/legacy/.config"
 touch "$repo/.bashrc"
-if HOME="$tmp/legacy" "$repo/links.sh" >/dev/null 2>"$tmp/warnings"; then
-	exit 1
-fi
-[[ -L $tmp/legacy/.config && $tmp/legacy/.config -ef $repo/.config ]]
-[[ ! -e $tmp/legacy/.bashrc ]]
-grep -Fq '.config' "$tmp/warnings"
+for path in .config .config/sway; do
+	legacy=$(mktemp -d "$tmp/legacy.XXXXXX")
+	mkdir -p "$(dirname "$legacy/$path")"
+	ln -s "$repo/$path" "$legacy/$path"
+	if HOME="$legacy" "$repo/links.sh" >/dev/null 2>"$tmp/warnings"; then
+		exit 1
+	fi
+	[[ -L $legacy/$path && $legacy/$path -ef $repo/$path ]]
+	[[ ! -e $legacy/.bashrc ]]
+	grep -Fq "$path" "$tmp/warnings"
+done
 
 "$repo/links.sh" >/dev/null
 [[ -d $HOME/.config && ! -L $HOME/.config ]]
 [[ -L $HOME/.config/nvim && $HOME/.config/nvim -ef $repo/.config/nvim ]]
 [[ ! -L $HOME/.config/containers && -L $HOME/.config/containers/registries.conf ]]
 [[ ! -e $HOME/.config/local ]]
+[[ -d $HOME/.config/sway/log && ! -L $HOME/.config/sway ]]
+[[ ! -e $repo/.config/sway/log ]]
+for file in config bg_download.sh; do
+	[[ -L $HOME/.config/sway/$file && $HOME/.config/sway/$file -ef $repo/.config/sway/$file ]]
+done
 
 mkdir "$repo/.config/new app"
 touch "$repo/.config/new app/"{one,two} "$repo/.config/local/state"
